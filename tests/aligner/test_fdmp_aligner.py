@@ -47,6 +47,36 @@ def test_fdmp_aligner():
     token_matrix = aligner.get_alignment_matrix(token_strings, token_lists)
     
     assert expected_matrix == token_matrix
+
+
+def _witness_text(matrix, column_i):
+    return "".join(row[column_i][3] for row in matrix if row[column_i] is not None)
+
+
+def test_fdmp_leading_substitution_then_insertion_keeps_all_tokens():
+    # the diff starts with ('-', 1), ('+', 3): it is folded into one substitution
+    # (a ~ x) followed by an insertion (y z) *after* the first base token
+    token_strings = ["ab", "xyzb"]
+    token_lists = [
+        [(0, 1, 1, "a"), (1, 2, 1, "b")],
+        [(0, 1, 1, "x"), (1, 2, 1, "y"), (2, 3, 1, "z"), (3, 4, 1, "b")],
+    ]
+    matrix = FDMPaligner().get_alignment_matrix(token_strings, token_lists)
+    assert _witness_text(matrix, 0) == "ab"
+    assert _witness_text(matrix, 1) == "xyzb"
+    assert matrix[0][1][0] == 0
+    assert matrix[-1][1][1] == 4
+
+
+def test_fdmp_true_leading_insertion_keeps_all_tokens():
+    token_strings = ["ab", "xyab"]
+    token_lists = [
+        [(0, 1, 1, "a"), (1, 2, 1, "b")],
+        [(0, 1, 1, "x"), (1, 2, 1, "y"), (2, 3, 1, "a"), (3, 4, 1, "b")],
+    ]
+    matrix = FDMPaligner().get_alignment_matrix(token_strings, token_lists)
+    assert _witness_text(matrix, 0) == "ab"
+    assert _witness_text(matrix, 1) == "xyab"
     
 
 # test_fdmp_aligner()

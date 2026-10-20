@@ -234,7 +234,9 @@ class FDMPaligner(Aligner):
                 while other_token_i+nb_other_tokens < len_other_tokens and nb_other_ts_c + other_tokens[other_token_i+nb_other_tokens][2] <= plus_c:
                     nb_other_ts_c += other_tokens[other_token_i+nb_other_tokens][2]
                     nb_other_tokens += 1
-                if diff_i > 0:
+                # a "+" in the first diff is only a leading insertion if no base token
+                # was consumed yet: a leading "-"/"+" pair is folded into "=" + "+"
+                if base_token_i > 0:
                     cells_per_base_tokens[base_token_i] = max(cells_per_base_tokens[base_token_i], nb_other_tokens + last_equal_nb_other_tokens)
                 else:
                     # special case for the first cell of the list, which is 0 by default, not 1
@@ -333,7 +335,7 @@ class FDMPaligner(Aligner):
                     logger.debug("  set matrix_row_i to matrix_row_next_i=%d", matrix_row_next_i)
                     matrix_row_i = matrix_row_next_i
             if plus_c > 0:
-                if diff_i > 0:
+                if base_token_i > 0:
                     # general case
                     matrix_row_next_i = matrix_row_i
                     logger.debug("base_token_i=%d" % base_token_i)
