@@ -13,9 +13,10 @@ from pydurma.weighers.token_weigher import TokenWeigher
 _LETTERS = "\u0f00\u0f39\u0f40-\u0f6c\u0f71-\u0fbc"
 _LM_TOK = re.compile(r"[" + _LETTERS + r"]+|\u0f0d")
 
-# model-card default: the public syllable KenLM
-_DEFAULT_REPO = "openpecha/BoKenlm-syl-v0.4"
-_DEFAULT_FILE = "BoKenlm-syl-v0.4.arpa"
+# default: the Sanskrit-aware syllable KenLM trained on this exact whole-cluster
+# tokenization (whole Sanskrit stacks in-vocab, punctuation ignored)
+_DEFAULT_REPO = "BDRC/BoKenlm-syl-wholeskt"
+_DEFAULT_FILE = "BoKenlm-syl-wholeskt.arpa"
 
 
 def to_lm_tokens(surface: Optional[str]) -> List[str]:
