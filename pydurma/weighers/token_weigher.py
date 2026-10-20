@@ -11,6 +11,18 @@ class TokenWeigher():
     def __init__(self, relative=False):
         self.relative = relative
 
+    def prepare(self, token_matrix) -> None:
+        """
+        Optional hook called once by TokenMatrixWeigher with the full alignment
+        matrix before any per-column weighing.
+
+        Most weighers judge a column in isolation and don't need this. Weighers
+        that need cross-column context (e.g. a language model that scores a
+        reading given its neighbours) can override this to pre-compute weights
+        for the whole matrix. The default is a no-op.
+        """
+        pass
+
     def weigh(self, column: List[Token]) -> List[int]:
         """
         The main function, takes a column of the alignment matrix and

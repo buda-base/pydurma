@@ -98,6 +98,10 @@ class TokenMatrixWeigher:
 
         TODO: TokenMatrix and this matrix should probably instead by numpy arrays.
         """
+        # let context-aware weighers (e.g. a language model) see the whole
+        # matrix once before per-column weighing
+        for (weigher, _weigher_weight) in self.weighted_weighters:
+            weigher.prepare(token_matrix)
         nb_rows = len(token_matrix)
         for row_index in range(nb_rows):
             self.fill_average_row_weights(token_matrix, row_index)
